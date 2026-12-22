@@ -39,12 +39,12 @@
 - [x] Закоммитить этап 4
 
 ## Этап 5. Storage Access Framework и Foreground Service
-- [ ] Работа через SAF (`OpenDocumentTree`, `DocumentFile`, persistable URI permissions) без `MANAGE_EXTERNAL_STORAGE`
-- [ ] Проверка свободного места (`fstatvfs` / `StatFs`), запись во временный файл и переименование после успеха, очистка временных файлов при ошибке/отмене
-- [ ] Разрешение конфликтов имён и обработка недопустимых символов
-- [ ] `SplitForegroundService` (`dataSync`) с уведомлением прогресса, кнопкой отмены и `POST_NOTIFICATIONS` на Android 13+
-- [ ] Обработка исходных файлов только на чтение (исходники не изменяются)
-- [ ] Закоммитить этап 5
+- [x] Работа через SAF (`OpenDocumentTree`, `DocumentFile`, persistable URI permissions) без `MANAGE_EXTERNAL_STORAGE`
+- [x] Проверка свободного места (`fstatvfs` / `StatFs`), запись во временный файл и переименование после успеха, очистка временных файлов при ошибке/отмене
+- [x] Разрешение конфликтов имён и обработка недопустимых символов
+- [x] `SplitForegroundService` (`dataSync`) с уведомлением прогресса, кнопкой отмены и `POST_NOTIFICATIONS` на Android 13+
+- [x] Обработка исходных файлов только на чтение (исходники не изменяются)
+- [x] Закоммитить этап 5
 
 ## Этап 6. UI (Jetpack Compose, Material 3, MVVM)
 - [ ] Светлая и тёмная темы (Material 3, dynamic colors на Android 12+)
