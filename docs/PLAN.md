@@ -22,21 +22,21 @@
 - [x] Закоммитить этап 2
 
 ## Этап 3. Нарезка FLAC через libFLAC (`:core-flac`)
-- [ ] Зафиксировать `xiph/flac` `1.5.0` (с контрольной суммой SHA-256 и лицензией `COPYING.Xiph`)
-- [ ] Настроить `CMakeLists.txt` для Android NDK (с поддержкой страниц 16 КБ: `-Wl,-z,max-page-size=16384`) и сборки для host JVM-тестов
-- [ ] Реализовать нативный инспектор (STREAMINFO, VORBIS_COMMENT, CUESHEET, PICTURE)
-- [ ] Реализовать потоковую нарезку за один проход декодирования с поддержкой POSIX fd и путей, уровнем сжатия 0–8, прогрессом и отменой
-- [ ] Обеспечить сохранение формата аудио без пересэмплирования/изменения разрядности
-- [ ] Обработка ошибок: битый FLAC (CRC/sync/truncated), нехватка места, неверные диапазоны сэмплов, отмена
-- [ ] Тесты на сгенерированных FLAC **16/44.1**, **24/96**, **24/192**: побитовое равенство склеенного PCM треков с оригиналом
-- [ ] Тесты HTOA, `INDEX 00`, выборочных треков, сжатия 0–8, битого FLAC, отмены и атомарного переименования через временный файл
-- [ ] Закоммитить этап 3
+- [x] Зафиксировать `xiph/flac` `1.5.0` (с контрольной суммой SHA-256 и лицензией `COPYING.Xiph`)
+- [x] Настроить `CMakeLists.txt` для Android NDK (с поддержкой страниц 16 КБ: `-Wl,-z,max-page-size=16384`) и сборки для host JVM-тестов
+- [x] Реализовать нативный инспектор (STREAMINFO, VORBIS_COMMENT, CUESHEET, PICTURE)
+- [x] Реализовать потоковую нарезку за один проход декодирования с поддержкой POSIX fd и путей, уровнем сжатия 0–8, прогрессом и отменой
+- [x] Обеспечить сохранение формата аудио без пересэмплирования/изменения разрядности
+- [x] Обработка ошибок: битый FLAC (CRC/sync/truncated), нехватка места, неверные диапазоны сэмплов, отмена
+- [x] Тесты на сгенерированных FLAC **16/44.1**, **24/96**, **24/192**: побитовое равенство склеенного PCM треков с оригиналом
+- [x] Тесты HTOA, `INDEX 00`, выборочных треков, сжатия 0–8, битого FLAC, отмены и атомарного переименования через временный файл
+- [x] Закоммитить этап 3
 
 ## Этап 4. Метаданные и обложка
-- [ ] Стандартные Vorbis Comments (`TITLE`, `ARTIST`, `ALBUM`, `ALBUMARTIST`, `TRACKNUMBER`, `TRACKTOTAL`, `DISCNUMBER`, `DISCTOTAL`, `DATE`, `GENRE`, `COMPOSER`, `ISRC`, `CATALOG`, `DISCID`, `COMMENT`, `ENCODED-BY`, `REPLAYGAIN_*` и доп. `REM`)
-- [ ] Сохранение и встраивание обложки (`METADATA_BLOCK_PICTURE`) из исходного FLAC либо из `cover.jpg` / `folder.jpg` (и `.jpeg`/`.png`)
-- [ ] Юнит-тесты метаданных и round-trip проверки встроенной обложки
-- [ ] Закоммитить этап 4
+- [x] Стандартные Vorbis Comments (`TITLE`, `ARTIST`, `ALBUM`, `ALBUMARTIST`, `TRACKNUMBER`, `TRACKTOTAL`, `DISCNUMBER`, `DISCTOTAL`, `DATE`, `GENRE`, `COMPOSER`, `ISRC`, `CATALOG`, `DISCID`, `COMMENT`, `ENCODED-BY`, `REPLAYGAIN_*` и доп. `REM`)
+- [x] Сохранение и встраивание обложки (`METADATA_BLOCK_PICTURE`) из исходного FLAC либо из `cover.jpg` / `folder.jpg` (и `.jpeg`/`.png`)
+- [x] Юнит-тесты метаданных и round-trip проверки встроенной обложки
+- [x] Закоммитить этап 4
 
 ## Этап 5. Storage Access Framework и Foreground Service
 - [ ] Работа через SAF (`OpenDocumentTree`, `DocumentFile`, persistable URI permissions) без `MANAGE_EXTERNAL_STORAGE`
