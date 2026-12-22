@@ -3,23 +3,23 @@
 Ветка: `feature/mvp`.
 
 ## Этап 1. Каркас проекта, Gradle wrapper, CI
-- [ ] Изучить репозиторий и окружение (SDK/NDK/CMake/Java/Gradle/GitHub)
-- [ ] Зафиксировать архитектурные решения в `docs/DECISIONS.md`
-- [ ] Создать структуру модулей `:app`, `:core-cue` (чистый Kotlin), `:core-flac` (JNI)
-- [ ] Настроить `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradlew`
-- [ ] Подготовить `.gitignore` и `.github/workflows/ci.yml` (`lint`, `test`, `assembleDebug`, артефакт APK)
-- [ ] Закоммитить этап 1
+- [x] Изучить репозиторий и окружение (SDK/NDK/CMake/Java/Gradle/GitHub)
+- [x] Зафиксировать архитектурные решения в `docs/DECISIONS.md`
+- [x] Создать структуру модулей `:app`, `:core-cue` (чистый Kotlin), `:core-flac` (JNI)
+- [x] Настроить `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradlew`
+- [x] Подготовить `.gitignore` и `.github/workflows/ci.yml` (`lint`, `test`, `assembleDebug`, артефакт APK)
+- [x] Закоммитить этап 1
 
 ## Этап 2. Парсер CUE (`:core-cue`)
-- [ ] Кодировки: UTF-8 (с/без BOM), UTF-16LE/BE (с/без BOM), Windows-1251, Shift-JIS; автоопределение и ручной выбор
-- [ ] Команды CUE: `TITLE`, `PERFORMER`, `SONGWRITER`, `FILE` (включая несколько файлов), `TRACK`, `INDEX 00/01/..`, `PREGAP`, `POSTGAP`, `ISRC`, `CATALOG`, `FLAGS`, `REM`
-- [ ] Подстановка `.wav` → `.flac`, если одноимённый `.flac` существует
-- [ ] Конвертация встроенного `CUESHEET` в общую модель `CueSheet`
-- [ ] Математика кадров/сэмплов `sample = totalFrames * sampleRate / 75L`
-- [ ] Построитель плана нарезки (`INDEX 00` к предыдущему треку с настройкой, HTOA как трек `00`, валидация неверных `INDEX`)
-- [ ] Форматтер имени файла `{track:02} - {title}.flac`, санитизация недопустимых символов и разрешение конфликтов
-- [ ] Юнит-тесты парсера: кодировки, несколько `FILE`, HTOA, `PREGAP`/`POSTGAP`, `REM`, `FLAGS`, `.wav`→`.flac`, встроенный `CUESHEET`, неверные `INDEX`
-- [ ] Закоммитить этап 2
+- [x] Кодировки: UTF-8 (с/без BOM), UTF-16LE/BE (с/без BOM), Windows-1251, Shift-JIS; автоопределение и ручной выбор
+- [x] Команды CUE: `TITLE`, `PERFORMER`, `SONGWRITER`, `FILE` (включая несколько файлов), `TRACK`, `INDEX 00/01/..`, `PREGAP`, `POSTGAP`, `ISRC`, `CATALOG`, `FLAGS`, `REM`
+- [x] Подстановка `.wav` → `.flac`, если одноимённый `.flac` существует
+- [x] Конвертация встроенного `CUESHEET` в общую модель `CueSheet`
+- [x] Математика кадров/сэмплов `sample = totalFrames * sampleRate / 75L`
+- [x] Построитель плана нарезки (`INDEX 00` к предыдущему треку с настройкой, HTOA как трек `00`, валидация неверных `INDEX`)
+- [x] Форматтер имени файла `{track:02} - {title}.flac`, санитизация недопустимых символов и разрешение конфликтов
+- [x] Юнит-тесты парсера: кодировки, несколько `FILE`, HTOA, `PREGAP`/`POSTGAP`, `REM`, `FLAGS`, `.wav`→`.flac`, встроенный `CUESHEET`, неверные `INDEX`
+- [x] Закоммитить этап 2
 
 ## Этап 3. Нарезка FLAC через libFLAC (`:core-flac`)
 - [ ] Зафиксировать `xiph/flac` `1.5.0` (с контрольной суммой SHA-256 и лицензией `COPYING.Xiph`)
