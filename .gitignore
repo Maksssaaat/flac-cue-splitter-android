@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+**/build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+.cxx/
+**/.cxx/
+captures/
+.externalNativeBuild/
+**/.externalNativeBuild/
+
+# Keystores / secrets
+*.jks
+*.keystore
+keystore.properties
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.part
