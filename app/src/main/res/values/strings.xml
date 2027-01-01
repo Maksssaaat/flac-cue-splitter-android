@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FLAC CUE Splitter</string>
+    <string name="app_tagline">Lossless offline FLAC splitter by CUE</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Splitting progress</string>
+    <string name="notification_channel_desc">Shows progress while splitting FLAC albums into tracks</string>
+    <string name="notif_splitting_title">Splitting FLAC…</string>
+    <string name="notif_splitting_album">Splitting: %1$s</string>
+    <string name="notif_done_title">Splitting completed</string>
+    <string name="notif_cancelled_title">Splitting cancelled</string>
+    <string name="notif_failed_title">Splitting failed</string>
+    <string name="notif_done_summary">Done: %1$d • Failed: %2$d • Skipped: %3$d</string>
+
+    <!-- Actions -->
+    <string name="action_pick_folder">Open Album Folder</string>
+    <string name="action_pick_batch_folder">Batch Scan Folder</string>
+    <string name="action_reopen_last">Reopen Last Folder</string>
+    <string name="action_choose_output">Choose Output Folder</string>
+    <string name="action_reset_output">Use Album Subfolder</string>
+    <string name="action_split_now">Split %1$d Track(s)</string>
+    <string name="action_split_batch">Split %1$d Album(s)</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry_failed">Retry Failed</string>
+    <string name="action_new_album">Done / Open Another</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_select_all">Select All</string>
+    <string name="action_select_none">Clear</string>
+    <string name="action_edit_album">Edit Album Tags</string>
+    <string name="action_back">Back</string>
+    <string name="action_confirm_cancel_title">Cancel splitting?</string>
+    <string name="action_confirm_cancel_body">The current track will be aborted and temporary files removed.</string>
+    <string name="action_keep_running">Continue</string>
+
+    <!-- Start screen -->
+    <string name="start_subtitle">Select a folder containing a FLAC image and a .cue file (or a FLAC with an embedded CUESHEET). Original files are never modified.</string>
+    <string name="output_folder_label">Output folder</string>
+    <string name="output_folder_default">Subfolder \"&lt;Album&gt; (split)\" inside source folder</string>
+    <string name="summary_title">Current settings</string>
+    <string name="summary_template">Template: %1$s</string>
+    <string name="summary_compression">Compression: level %1$d</string>
+    <string name="summary_pregap_on">INDEX 00: appended to previous track</string>
+    <string name="summary_pregap_off">INDEX 00: excluded</string>
+    <string name="summary_htoa_on">HTOA: saved as Track 00</string>
+    <string name="summary_htoa_off">HTOA: skipped</string>
+    <string name="loading_folder">Scanning folder and inspecting FLAC headers…</string>
+    <string name="no_albums_found">No .cue files or FLACs with embedded CUESHEET found in this folder.</string>
+    <string name="error_load_folder">Failed to read folder: %1$s</string>
+
+    <!-- Preview screen -->
+    <string name="preview_title">Preview &amp; Tags</string>
+    <string name="label_encoding">CUE Encoding</string>
+    <string name="label_detected">Detected: %1$s</string>
+    <string name="label_embedded_cue">Embedded CUESHEET</string>
+    <string name="label_cover_embedded">Cover: embedded</string>
+    <string name="label_cover_file">Cover: %1$s</string>
+    <string name="label_cover_none">No cover art</string>
+    <string name="label_album_title">Album</string>
+    <string name="label_album_artist">Album Artist</string>
+    <string name="label_track_title">Title</string>
+    <string name="label_track_artist">Artist</string>
+    <string name="label_isrc">ISRC</string>
+    <string name="label_date">Year / Date</string>
+    <string name="label_genre">Genre</string>
+    <string name="label_disc">Disc</string>
+    <string name="label_disc_total">Total Discs</string>
+    <string name="label_catalog">Catalog</string>
+    <string name="label_tracks_selected">%1$d of %2$d tracks selected</string>
+    <string name="label_htoa_badge">HTOA</string>
+    <string name="label_pregap_badge">+INDEX 00</string>
+    <string name="label_warnings">Notices (%1$d)</string>
+    <string name="label_free_space_warning">Warning: estimated output ~%1$s, free space %2$s</string>
+    <string name="edit_track_dialog_title">Edit Track %1$02d</string>
+    <string name="label_audio_format">%1$d-bit / %2$.1f kHz • %3$d ch</string>
+
+    <!-- Settings sheet -->
+    <string name="settings_title">Split Settings</string>
+    <string name="setting_template">Filename template</string>
+    <string name="setting_template_preview">Preview: %1$s</string>
+    <string name="setting_compression">Compression level: %1$d</string>
+    <string name="setting_compression_hint">0 = fastest, 5 = balanced (default), 8 = smallest</string>
+    <string name="setting_include_pregap">Append INDEX 00 to previous track</string>
+    <string name="setting_include_pregap_desc">Preserves continuous bit-exact PCM when concatenated</string>
+    <string name="setting_preserve_htoa">Save HTOA as Track 00</string>
+    <string name="setting_preserve_htoa_desc">Extracts hidden audio before Track 01 INDEX 01</string>
+    <string name="setting_conflict">If output file exists</string>
+    <string name="conflict_rename">Add suffix (1)</string>
+    <string name="conflict_skip">Skip</string>
+    <string name="conflict_overwrite">Overwrite</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Progress screen -->
+    <string name="progress_title">Splitting in progress</string>
+    <string name="progress_album_counter">Album %1$d of %2$d</string>
+    <string name="progress_track_counter">Track %1$d of %2$d</string>
+    <string name="progress_elapsed">Elapsed: %1$s</string>
+    <string name="progress_eta">Remaining: ~%1$s</string>
+    <string name="progress_keep_running_hint">You can switch apps — splitting continues in the background notification.</string>
+
+    <!-- Result screen -->
+    <string name="result_title_finished">Completed</string>
+    <string name="result_title_cancelled">Cancelled</string>
+    <string name="result_title_failed">Finished with errors</string>
+    <string name="result_stat_ok">Succeeded</string>
+    <string name="result_stat_skipped">Skipped</string>
+    <string name="result_stat_failed">Failed</string>
+    <string name="result_stat_cancelled">Cancelled</string>
+    <string name="result_total_size">Output size: %1$s</string>
+    <string name="result_output_folder">Folder: %1$s</string>
+    <string name="result_elapsed">Time: %1$s</string>
+
+    <!-- Batch screen -->
+    <string name="batch_title">Batch Queue</string>
+    <string name="batch_albums_selected">%1$d of %2$d albums selected</string>
+    <string name="batch_tracks_count">%1$d tracks</string>
+    <string name="batch_error_badge">Warnings</string>
+    <string name="action_edit_album_tags">Tags</string>
+</resources>

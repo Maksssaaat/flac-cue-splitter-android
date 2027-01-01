@@ -1,0 +1,87 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main, feature/** ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages (API 35, NDK 28, CMake 3.31)
+        run: |
+          SDKMGR=$(find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.31.6"
+
+      - name: Ensure gradlew is executable
+        run: chmod +x gradlew
+
+      - name: Run lint, unit tests, and assemble debug APK
+        run: ./gradlew lint test assembleDebug --stacktrace
+
+      - name: Verify 16 KB ELF alignment of native libraries
+        run: |
+          python3 - <<'PY'
+          import zipfile, subprocess, tempfile, os, glob, sys
+          apks = glob.glob("app/build/outputs/apk/debug/*.apk")
+          if not apks:
+              print("No debug APK found", file=sys.stderr)
+              sys.exit(1)
+          ndk_readelf = glob.glob(os.environ.get("ANDROID_HOME", "") + "/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
+          readelf = ndk_readelf[0] if ndk_readelf else "readelf"
+          found_so = 0
+          with tempfile.TemporaryDirectory() as tmp:
+              with zipfile.ZipFile(apks[0]) as z:
+                  for name in z.namelist():
+                      if (name.startswith("lib/arm64-v8a/") or name.startswith("lib/x86_64/") or name.endswith("/libflac_cue_jni.so")) and name.endswith(".so"):
+                          found_so += 1
+                          out_path = z.extract(name, tmp)
+                          res = subprocess.run([readelf, "-lW", out_path], capture_output=True, text=True, check=True)
+                          for line in res.stdout.splitlines():
+                              if line.strip().startswith("LOAD"):
+                                  parts = line.split()
+                                  align = int(parts[-1], 16)
+                                  print(f"{name}: LOAD align = {hex(align)}")
+                                  if align < 0x4000:
+                                      print(f"ERROR: {name} is not 16 KB aligned ({hex(align)})", file=sys.stderr)
+                                      sys.exit(1)
+          if found_so == 0:
+              print("ERROR: No .so files found in APK", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flac-cue-splitter-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload test & lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            **/build/reports/tests/**
+            **/build/reports/lint-results*.html
+            **/build/reports/lint-results*.xml
+          if-no-files-found: ignore

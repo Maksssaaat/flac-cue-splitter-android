@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Vinyl / waveform split glyph -->
+    <path
+        android:fillColor="#E0F2F1"
+        android:pathData="M34,42 h5 v24 h-5 z M42,33 h5 v42 h-5 z M50,48 h5 v12 h-5 z M58,28 h5 v52 h-5 z M66,38 h5 v32 h-5 z M74,44 h5 v20 h-5 z" />
+    <path
+        android:strokeColor="#4DD0E1"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M54,22 L54,86" />
+</vector>

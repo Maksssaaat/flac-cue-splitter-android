@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FLAC CUE Splitter</string>
+    <string name="app_tagline">Офлайн-разрезка FLAC по CUE без потерь</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Прогресс нарезки</string>
+    <string name="notification_channel_desc">Показывает прогресс разрезки FLAC-альбомов на треки</string>
+    <string name="notif_splitting_title">Нарезка FLAC…</string>
+    <string name="notif_splitting_album">Нарезка: %1$s</string>
+    <string name="notif_done_title">Нарезка завершена</string>
+    <string name="notif_cancelled_title">Нарезка отменена</string>
+    <string name="notif_failed_title">Ошибка нарезки</string>
+    <string name="notif_done_summary">Готово: %1$d • Ошибки: %2$d • Пропущено: %3$d</string>
+
+    <!-- Actions -->
+    <string name="action_pick_folder">Открыть папку альбома</string>
+    <string name="action_pick_batch_folder">Пакетное сканирование папки</string>
+    <string name="action_reopen_last">Открыть последнюю папку</string>
+    <string name="action_choose_output">Выбрать папку сохранения</string>
+    <string name="action_reset_output">Подпапка альбома</string>
+    <string name="action_split_now">Нарезать треков: %1$d</string>
+    <string name="action_split_batch">Обработать альбомов: %1$d</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_retry_failed">Повторить ошибки</string>
+    <string name="action_new_album">Готово / Другой альбом</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_select_none">Снять</string>
+    <string name="action_edit_album">Теги альбома</string>
+    <string name="action_back">Назад</string>
+    <string name="action_confirm_cancel_title">Отменить нарезку?</string>
+    <string name="action_confirm_cancel_body">Текущий трек будет прерван, а временные файлы удалены.</string>
+    <string name="action_keep_running">Продолжить</string>
+
+    <!-- Start screen -->
+    <string name="start_subtitle">Выберите папку с FLAC и файлом .cue (либо FLAC со встроенным CUESHEET). Исходные файлы никогда не изменяются.</string>
+    <string name="output_folder_label">Папка сохранения</string>
+    <string name="output_folder_default">Подпапка «&lt;Альбом&gt; (split)» рядом с исходником</string>
+    <string name="summary_title">Текущие настройки</string>
+    <string name="summary_template">Шаблон: %1$s</string>
+    <string name="summary_compression">Сжатие: уровень %1$d</string>
+    <string name="summary_pregap_on">INDEX 00: к предыдущему треку</string>
+    <string name="summary_pregap_off">INDEX 00: исключается</string>
+    <string name="summary_htoa_on">HTOA: сохранять как трек 00</string>
+    <string name="summary_htoa_off">HTOA: пропускать</string>
+    <string name="loading_folder">Сканирование папки и проверка заголовков FLAC…</string>
+    <string name="no_albums_found">В выбранной папке не найдены .cue или FLAC со встроенным CUESHEET.</string>
+    <string name="error_load_folder">Ошибка чтения папки: %1$s</string>
+
+    <!-- Preview screen -->
+    <string name="preview_title">Предпросмотр и теги</string>
+    <string name="label_encoding">Кодировка CUE</string>
+    <string name="label_detected">Определена: %1$s</string>
+    <string name="label_embedded_cue">Встроенный CUESHEET</string>
+    <string name="label_cover_embedded">Обложка: из FLAC</string>
+    <string name="label_cover_file">Обложка: %1$s</string>
+    <string name="label_cover_none">Нет обложки</string>
+    <string name="label_album_title">Альбом</string>
+    <string name="label_album_artist">Исполнитель альбома</string>
+    <string name="label_track_title">Название</string>
+    <string name="label_track_artist">Исполнитель</string>
+    <string name="label_isrc">ISRC</string>
+    <string name="label_date">Год / Дата</string>
+    <string name="label_genre">Жанр</string>
+    <string name="label_disc">Диск</string>
+    <string name="label_disc_total">Всего дисков</string>
+    <string name="label_catalog">Каталог</string>
+    <string name="label_tracks_selected">Выбрано %1$d из %2$d треков</string>
+    <string name="label_htoa_badge">HTOA</string>
+    <string name="label_pregap_badge">+INDEX 00</string>
+    <string name="label_warnings">Уведомления (%1$d)</string>
+    <string name="label_free_space_warning">Внимание: нужно ~%1$s, свободно %2$s</string>
+    <string name="edit_track_dialog_title">Редактировать трек %1$02d</string>
+    <string name="label_audio_format">%1$d бит / %2$.1f кГц • %3$d кан.</string>
+
+    <!-- Settings sheet -->
+    <string name="settings_title">Настройки нарезки</string>
+    <string name="setting_template">Шаблон имени файла</string>
+    <string name="setting_template_preview">Пример: %1$s</string>
+    <string name="setting_compression">Уровень сжатия: %1$d</string>
+    <string name="setting_compression_hint">0 — быстрее, 5 — баланс (по умолчанию), 8 — меньше размер</string>
+    <string name="setting_include_pregap">Добавлять INDEX 00 к предыдущему треку</string>
+    <string name="setting_include_pregap_desc">Сохраняет непрерывный побитовый PCM при склейке треков</string>
+    <string name="setting_preserve_htoa">Сохранять HTOA как трек 00</string>
+    <string name="setting_preserve_htoa_desc">Извлекает скрытое аудио до INDEX 01 первого трека</string>
+    <string name="setting_conflict">Если файл уже существует</string>
+    <string name="conflict_rename">Добавить суффикс (1)</string>
+    <string name="conflict_skip">Пропустить</string>
+    <string name="conflict_overwrite">Перезаписать</string>
+    <string name="setting_theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+
+    <!-- Progress screen -->
+    <string name="progress_title">Идёт нарезка</string>
+    <string name="progress_album_counter">Альбом %1$d из %2$d</string>
+    <string name="progress_track_counter">Трек %1$d из %2$d</string>
+    <string name="progress_elapsed">Прошло: %1$s</string>
+    <string name="progress_eta">Осталось: ~%1$s</string>
+    <string name="progress_keep_running_hint">Можно свернуть приложение — нарезка продолжится в фоне.</string>
+
+    <!-- Result screen -->
+    <string name="result_title_finished">Завершено</string>
+    <string name="result_title_cancelled">Отменено</string>
+    <string name="result_title_failed">Завершено с ошибками</string>
+    <string name="result_stat_ok">Готово</string>
+    <string name="result_stat_skipped">Пропущено</string>
+    <string name="result_stat_failed">Ошибки</string>
+    <string name="result_stat_cancelled">Отменено</string>
+    <string name="result_total_size">Объём результата: %1$s</string>
+    <string name="result_output_folder">Папка: %1$s</string>
+    <string name="result_elapsed">Время: %1$s</string>
+
+    <!-- Batch screen -->
+    <string name="batch_title">Пакетная очередь</string>
+    <string name="batch_albums_selected">Выбрано %1$d из %2$d альбомов</string>
+    <string name="batch_tracks_count">Треков: %1$d</string>
+    <string name="batch_error_badge">Есть заметки</string>
+    <string name="action_edit_album_tags">Теги</string>
+</resources>
