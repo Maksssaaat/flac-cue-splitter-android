@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 
 enum class AppScreen {
     START,
+    BATCH_QUEUE,
     PREVIEW,
     PROGRESS,
     RESULT,
@@ -36,6 +37,9 @@ data class MainUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val currentAlbum: LoadedAlbum? = null,
+    val batchAlbums: List<LoadedAlbum> = emptyList(),
+    val selectedBatchAlbumIds: Set<String> = emptySet(),
+    val editingFromBatch: Boolean = false,
     val showSettingsSheet: Boolean = false,
     val outputFolderDisplayName: String? = null,
 )
@@ -127,7 +131,55 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         it.copy(
                             isLoading = false,
                             currentAlbum = albums.first(),
+                            editingFromBatch = false,
                             screen = AppScreen.PREVIEW,
+                            errorMessage = null,
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = getApplication<Application>().getString(
+                            R.string.error_load_folder,
+                            e.message ?: e.javaClass.simpleName,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    fun openBatchFolder(treeUri: Uri) {
+        persistTreePermission(treeUri)
+        viewModelScope.launch {
+            settingsRepo.update { it.copy(lastFolderUri = treeUri.toString()) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                val curSettings = settingsRepo.current()
+                val albums = albumRepo.scanTreeForAlbums(
+                    treeUri = treeUri,
+                    encoding = curSettings.defaultEncoding,
+                    splitOptions = SplitOptions(
+                        includePregapInPrevious = curSettings.includePregapInPrevious,
+                        preserveHtoa = curSettings.preserveHtoa,
+                    ),
+                )
+                if (albums.isEmpty()) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = getApplication<Application>().getString(R.string.no_albums_found),
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            batchAlbums = albums,
+                            selectedBatchAlbumIds = albums.map { a -> a.id }.toSet(),
+                            screen = AppScreen.BATCH_QUEUE,
                             errorMessage = null,
                         )
                     }
@@ -173,76 +225,113 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val prev = settingsRepo.current()
             settingsRepo.update(transform)
             val next = settingsRepo.current()
-            val album = _uiState.value.currentAlbum
-            if (album != null &&
-                (prev.includePregapInPrevious != next.includePregapInPrevious ||
-                    prev.preserveHtoa != next.preserveHtoa)
+            if (prev.includePregapInPrevious != next.includePregapInPrevious ||
+                prev.preserveHtoa != next.preserveHtoa
             ) {
-                val rebuilt = albumRepo.rebuildAlbum(
-                    album = album,
-                    newEncoding = album.encodingOverride,
-                    splitOptions = SplitOptions(
-                        includePregapInPrevious = next.includePregapInPrevious,
-                        preserveHtoa = next.preserveHtoa,
-                    ),
+                val opts = SplitOptions(
+                    includePregapInPrevious = next.includePregapInPrevious,
+                    preserveHtoa = next.preserveHtoa,
                 )
-                _uiState.update { it.copy(currentAlbum = rebuilt) }
+                _uiState.update { state ->
+                    val rebuiltCurrent = state.currentAlbum?.let {
+                        albumRepo.rebuildAlbum(it, it.encodingOverride, opts)
+                    }
+                    val rebuiltBatch = state.batchAlbums.map {
+                        albumRepo.rebuildAlbum(it, it.encodingOverride, opts)
+                    }
+                    state.copy(currentAlbum = rebuiltCurrent, batchAlbums = rebuiltBatch)
+                }
             }
         }
     }
 
+    private fun updateCurrentAlbum(transform: (LoadedAlbum) -> LoadedAlbum) {
+        _uiState.update { state ->
+            val current = state.currentAlbum ?: return@update state
+            val updated = transform(current)
+            val updatedBatch = if (state.editingFromBatch) {
+                state.batchAlbums.map { if (it.id == updated.id) updated else it }
+            } else {
+                state.batchAlbums
+            }
+            state.copy(currentAlbum = updated, batchAlbums = updatedBatch)
+        }
+    }
+
     fun setEncodingOverride(encoding: CueEncoding) {
-        val album = _uiState.value.currentAlbum ?: return
         val s = settings.value
-        val rebuilt = albumRepo.rebuildAlbum(
-            album = album,
-            newEncoding = encoding,
-            splitOptions = SplitOptions(
-                includePregapInPrevious = s.includePregapInPrevious,
-                preserveHtoa = s.preserveHtoa,
-            ),
+        val opts = SplitOptions(
+            includePregapInPrevious = s.includePregapInPrevious,
+            preserveHtoa = s.preserveHtoa,
         )
-        _uiState.update { it.copy(currentAlbum = rebuilt) }
+        updateCurrentAlbum { album -> albumRepo.rebuildAlbum(album, encoding, opts) }
     }
 
     fun toggleTrack(index: Int) {
-        _uiState.update { state ->
-            val album = state.currentAlbum ?: return@update state
+        updateCurrentAlbum { album ->
             val nextSelected = if (index in album.selectedTrackIndices) {
                 album.selectedTrackIndices - index
             } else {
                 album.selectedTrackIndices + index
             }
-            state.copy(currentAlbum = album.copy(selectedTrackIndices = nextSelected))
+            album.copy(selectedTrackIndices = nextSelected)
         }
     }
 
     fun selectAllTracks() {
-        _uiState.update { state ->
-            val album = state.currentAlbum ?: return@update state
-            state.copy(currentAlbum = album.copy(selectedTrackIndices = album.plans.indices.toSet()))
+        updateCurrentAlbum { album ->
+            album.copy(selectedTrackIndices = album.plans.indices.toSet())
         }
     }
 
     fun clearTrackSelection() {
-        _uiState.update { state ->
-            val album = state.currentAlbum ?: return@update state
-            state.copy(currentAlbum = album.copy(selectedTrackIndices = emptySet()))
+        updateCurrentAlbum { album ->
+            album.copy(selectedTrackIndices = emptySet())
         }
     }
 
     fun updateTrackEdit(index: Int, edit: TrackEdit) {
-        _uiState.update { state ->
-            val album = state.currentAlbum ?: return@update state
+        updateCurrentAlbum { album ->
             val updated = album.trackEdits.toMutableMap().apply { put(index, edit) }
-            state.copy(currentAlbum = album.copy(trackEdits = updated))
+            album.copy(trackEdits = updated)
         }
     }
 
     fun updateAlbumEdit(edit: AlbumEdit) {
+        updateCurrentAlbum { album -> album.copy(albumEdit = edit) }
+    }
+
+    fun toggleBatchAlbum(albumId: String) {
         _uiState.update { state ->
-            val album = state.currentAlbum ?: return@update state
-            state.copy(currentAlbum = album.copy(albumEdit = edit))
+            val next = if (albumId in state.selectedBatchAlbumIds) {
+                state.selectedBatchAlbumIds - albumId
+            } else {
+                state.selectedBatchAlbumIds + albumId
+            }
+            state.copy(selectedBatchAlbumIds = next)
+        }
+    }
+
+    fun selectAllBatchAlbums() {
+        _uiState.update { state ->
+            state.copy(selectedBatchAlbumIds = state.batchAlbums.map { it.id }.toSet())
+        }
+    }
+
+    fun clearBatchSelection() {
+        _uiState.update { state ->
+            state.copy(selectedBatchAlbumIds = emptySet())
+        }
+    }
+
+    fun openBatchAlbumForPreview(albumId: String) {
+        _uiState.update { state ->
+            val target = state.batchAlbums.firstOrNull { it.id == albumId } ?: return@update state
+            state.copy(
+                currentAlbum = target,
+                editingFromBatch = true,
+                screen = AppScreen.PREVIEW,
+            )
         }
     }
 
@@ -259,6 +348,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    fun startBatchSplit() {
+        val state = _uiState.value
+        val selected = state.batchAlbums.filter { it.id in state.selectedBatchAlbumIds }
+        if (selected.isEmpty()) return
+        val curSettings = settings.value
+        val outputUri = curSettings.outputFolderUri?.let { Uri.parse(it) }
+        jobController.enqueueAndStart(
+            albums = selected,
+            settings = curSettings,
+            outputTreeUri = outputUri,
+            isBatch = true,
+        )
+    }
+
     fun cancelSplit() {
         jobController.requestCancel()
     }
@@ -270,7 +373,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun navigateBackFromPreview() {
-        _uiState.update { it.copy(screen = AppScreen.START, errorMessage = null) }
+        _uiState.update { state ->
+            state.copy(
+                screen = if (state.editingFromBatch) AppScreen.BATCH_QUEUE else AppScreen.START,
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun navigateBackFromBatch() {
+        _uiState.update {
+            it.copy(
+                screen = AppScreen.START,
+                batchAlbums = emptyList(),
+                selectedBatchAlbumIds = emptySet(),
+                editingFromBatch = false,
+                errorMessage = null,
+            )
+        }
     }
 
     fun resetToStart() {
@@ -279,6 +399,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 screen = AppScreen.START,
                 currentAlbum = null,
+                batchAlbums = emptyList(),
+                selectedBatchAlbumIds = emptySet(),
+                editingFromBatch = false,
                 errorMessage = null,
             )
         }

@@ -52,7 +52,7 @@ jobs:
           with tempfile.TemporaryDirectory() as tmp:
               with zipfile.ZipFile(apks[0]) as z:
                   for name in z.namelist():
-                      if name.startswith("lib/") and name.endswith(".so"):
+                      if (name.startswith("lib/arm64-v8a/") or name.startswith("lib/x86_64/") or name.endswith("/libflac_cue_jni.so")) and name.endswith(".so"):
                           found_so += 1
                           out_path = z.extract(name, tmp)
                           res = subprocess.run([readelf, "-lW", out_path], capture_output=True, text=True, check=True)
@@ -65,7 +65,8 @@ jobs:
                                       print(f"ERROR: {name} is not 16 KB aligned ({hex(align)})", file=sys.stderr)
                                       sys.exit(1)
           if found_so == 0:
-              print("No .so files found in APK yet (expected after Stage 3)")
+              print("ERROR: No .so files found in APK", file=sys.stderr)
+              sys.exit(1)
           PY
 
       - name: Upload debug APK artifact

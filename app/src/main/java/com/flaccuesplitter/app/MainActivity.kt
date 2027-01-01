@@ -12,10 +12,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.flaccuesplitter.app.ui.AppScreen
 import com.flaccuesplitter.app.ui.MainViewModel
 import com.flaccuesplitter.app.ui.components.SettingsBottomSheet
+import com.flaccuesplitter.app.ui.screens.BatchQueueScreen
 import com.flaccuesplitter.app.ui.screens.PreviewScreen
 import com.flaccuesplitter.app.ui.screens.ProgressScreen
 import com.flaccuesplitter.app.ui.screens.ResultScreen
@@ -34,11 +38,18 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsState()
             val uiState by viewModel.uiState.collectAsState()
             val jobState by viewModel.jobState.collectAsState()
+            var pendingBatchLaunch by remember { mutableStateOf(false) }
 
             val albumFolderLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.OpenDocumentTree(),
             ) { uri ->
                 if (uri != null) viewModel.openAlbumFolder(uri)
+            }
+
+            val batchFolderLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.OpenDocumentTree(),
+            ) { uri ->
+                if (uri != null) viewModel.openBatchFolder(uri)
             }
 
             val outputFolderLauncher = rememberLauncherForActivityResult(
@@ -50,18 +61,22 @@ class MainActivity : ComponentActivity() {
             val notificationPermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
             ) { _ ->
-                // Proceed with splitting regardless of notification permission decision
-                viewModel.startSingleSplit()
+                if (pendingBatchLaunch) {
+                    viewModel.startBatchSplit()
+                } else {
+                    viewModel.startSingleSplit()
+                }
             }
 
-            fun triggerSplitWithOptionalNotifPermission() {
+            fun triggerSplit(isBatch: Boolean) {
+                pendingBatchLaunch = isBatch
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED
                 ) {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
-                    viewModel.startSingleSplit()
+                    if (isBatch) viewModel.startBatchSplit() else viewModel.startSingleSplit()
                 }
             }
 
@@ -73,10 +88,23 @@ class MainActivity : ComponentActivity() {
                         isLoading = uiState.isLoading,
                         errorMessage = uiState.errorMessage,
                         onPickAlbumFolder = { albumFolderLauncher.launch(null) },
+                        onPickBatchFolder = { batchFolderLauncher.launch(null) },
                         onReopenLastFolder = { viewModel.reopenLastFolder() },
                         onChooseOutputFolder = { outputFolderLauncher.launch(null) },
                         onResetOutputFolder = { viewModel.clearOutputFolder() },
                         onOpenSettings = { viewModel.setShowSettingsSheet(true) },
+                    )
+
+                    AppScreen.BATCH_QUEUE -> BatchQueueScreen(
+                        albums = uiState.batchAlbums,
+                        selectedAlbumIds = uiState.selectedBatchAlbumIds,
+                        onBack = { viewModel.navigateBackFromBatch() },
+                        onOpenSettings = { viewModel.setShowSettingsSheet(true) },
+                        onToggleAlbum = { viewModel.toggleBatchAlbum(it) },
+                        onSelectAll = { viewModel.selectAllBatchAlbums() },
+                        onClearSelection = { viewModel.clearBatchSelection() },
+                        onEditAlbum = { viewModel.openBatchAlbumForPreview(it) },
+                        onStartBatch = { triggerSplit(isBatch = true) },
                     )
 
                     AppScreen.PREVIEW -> {
@@ -93,7 +121,7 @@ class MainActivity : ComponentActivity() {
                                 onClearSelection = { viewModel.clearTrackSelection() },
                                 onUpdateTrackEdit = { idx, edit -> viewModel.updateTrackEdit(idx, edit) },
                                 onUpdateAlbumEdit = { edit -> viewModel.updateAlbumEdit(edit) },
-                                onStartSplit = { triggerSplitWithOptionalNotifPermission() },
+                                onStartSplit = { triggerSplit(isBatch = false) },
                             )
                         }
                     }

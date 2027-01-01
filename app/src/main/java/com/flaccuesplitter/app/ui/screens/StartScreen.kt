@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +48,7 @@ fun StartScreen(
     isLoading: Boolean,
     errorMessage: String?,
     onPickAlbumFolder: () -> Unit,
+    onPickBatchFolder: () -> Unit,
     onReopenLastFolder: () -> Unit,
     onChooseOutputFolder: () -> Unit,
     onResetOutputFolder: () -> Unit,
@@ -118,6 +120,18 @@ fun StartScreen(
                 Icon(Icons.Outlined.FolderOpen, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.action_pick_folder))
+            }
+
+            OutlinedButton(
+                onClick = onPickBatchFolder,
+                enabled = !isLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+            ) {
+                Icon(Icons.Outlined.LibraryMusic, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.action_pick_batch_folder))
             }
 
             if (settings.lastFolderUri != null) {
